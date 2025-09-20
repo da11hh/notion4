@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notion-Trello Hybrid</title>
+    <link rel="stylesheet" href="/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div id="app">
+
+        <!-- Main Application -->
+        <div id="main-app">
+            <nav class="top-nav">
+                <div class="nav-left">
+                    <h1 class="nav-logo">🚀 Notion-Trello</h1>
+                    <div class="nav-workspace">
+                        <select id="workspace-selector" class="workspace-select">
+                            <!-- Workspaces will be loaded here -->
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="nav-center">
+                    <div class="nav-tabs">
+                        <button class="nav-tab active" data-tab="trello">
+                            <i class="fas fa-columns"></i> Boards
+                        </button>
+                        <button class="nav-tab" data-tab="notion">
+                            <i class="fas fa-file-alt"></i> Pages
+                        </button>
+                        <button class="nav-tab" data-tab="databases">
+                            <i class="fas fa-database"></i> Databases
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="nav-right">
+                    <button id="notifications-btn" class="nav-btn">
+                        <i class="fas fa-bell"></i>
+                        <span id="notification-count" class="notification-badge" style="display: none;">0</span>
+                    </button>
+                    <div class="user-menu">
+                        <button id="user-menu-btn" class="user-avatar">
+                            <i class="fas fa-user"></i>
+                        </button>
+                        <div id="user-dropdown" class="dropdown-menu">
+                            <div class="dropdown-item">
+                                <strong id="user-name">Admin</strong>
+                            </div>
+                            <div class="dropdown-divider"></div>
+                            <button class="dropdown-item" id="profile-btn">
+                                <i class="fas fa-user-cog"></i> Perfil
+                            </button>
+                            <button class="dropdown-item" id="settings-btn">
+                                <i class="fas fa-cog"></i> Configurações
+                            </button>
+                            <div class="dropdown-divider"></div>
+                            <button class="dropdown-item" id="logout-btn">
+                                <i class="fas fa-sign-out-alt"></i> Sair
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Trello Section -->
+            <div id="trello-section" class="app-section">
+                <div class="section-header">
+                    <div class="section-title">
+                        <h2><i class="fas fa-columns"></i> Meus Quadros</h2>
+                    </div>
+                    <button id="create-board-btn" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Novo Quadro
+                    </button>
+                </div>
+                
+                <div id="boards-container" class="boards-grid">
+                    <div class="loading-state">
+                        <i class="fas fa-spinner fa-spin"></i> Carregando quadros...
+                    </div>
+                </div>
+                
+                <!-- Board View (hidden initially) -->
+                <div id="board-view" class="board-view" style="display: none;">
+                    <div class="board-header">
+                        <h2 id="board-title">Nome do Quadro</h2>
+                        <div class="board-actions">
+                            <button class="btn btn-outline btn-sm" id="board-members-btn">
+                                <i class="fas fa-users"></i> Membros
+                            </button>
+                            <button class="btn btn-outline btn-sm" id="board-settings-btn">
+                                <i class="fas fa-cog"></i> Configurações
+                            </button>
+                            <button class="btn btn-outline btn-sm" id="close-board-btn">
+                                <i class="fas fa-times"></i> Fechar
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="board-content" class="board-content">
+                        <div id="lists-container" class="lists-container">
+                            <!-- Lists will be loaded here -->
+                        </div>
+                        
+                        <div class="add-list-container">
+                            <button id="add-list-btn" class="add-list-btn">
+                                <i class="fas fa-plus"></i> Adicionar lista
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notion Section -->
+            <div id="notion-section" class="app-section" style="display: none;">
+                <div class="section-header">
+                    <div class="section-title">
+                        <h2><i class="fas fa-file-alt"></i> Minhas Páginas</h2>
+                    </div>
+                    <button id="create-page-btn" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Nova Página
+                    </button>
+                </div>
+                
+                <div class="notion-container">
+                    <div class="page-tree">
+                        <div id="pages-tree" class="pages-tree">
+                            <div class="loading-state">
+                                <i class="fas fa-spinner fa-spin"></i> Carregando páginas...
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="page-editor">
+                        <div id="page-welcome" class="page-welcome">
+                            <h3>🎯 Bem-vindo às suas Páginas</h3>
+                            <p>Selecione uma página na árvore ao lado ou crie uma nova para começar a organizar suas ideias.</p>
+                        </div>
+                        
+                        <div id="page-content" class="page-content" style="display: none;">
+                            <!-- Page editor will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Databases Section -->
+            <div id="databases-section" class="app-section" style="display: none;">
+                <div class="section-header">
+                    <div class="section-title">
+                        <h2><i class="fas fa-database"></i> Meus Bancos de Dados</h2>
+                    </div>
+                    <button id="create-database-btn" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Novo Banco
+                    </button>
+                </div>
+                
+                <div id="databases-container" class="databases-grid">
+                    <div class="loading-state">
+                        <i class="fas fa-spinner fa-spin"></i> Carregando bancos de dados...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals and Overlays -->
+    <div id="modal-overlay" class="modal-overlay"></div>
+
+    <!-- Scripts -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/app.js"></script>
+</body>
+</html>

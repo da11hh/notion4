@@ -1,0 +1,1167 @@
+# **📋 DOCUMENTO COMPLETO - FUNCIONALIDADES NOTION + TRELLO**
+
+---
+
+## **🔹 TRELLO - FUNCIONALIDADES COMPLETAS**
+
+### **1. BOARDS (QUADROS)**
+
+#### **1.1 Gestão de Boards**
+```javascript
+const BoardFunctions = {
+  create: {
+    name: 'Criar novo board',
+    inputs: ['título', 'descrição', 'visibilidade', 'template'],
+    actions: [
+      'Gerar ID único',
+      'Criar estrutura inicial',
+      'Adicionar owner como membro',
+      'Salvar no banco de dados'
+    ]
+  },
+  
+  edit: {
+    name: 'Editar board',
+    editableFields: [
+      'título',
+      'descrição', 
+      'background (cor/imagem)',
+      'visibilidade (privado/equipe/público)',
+      'configurações de permissão'
+    ]
+  },
+  
+  duplicate: {
+    name: 'Duplicar board',
+    options: [
+      'Copiar apenas estrutura (listas vazias)',
+      'Copiar com todos os cards',
+      'Copiar membros',
+      'Copiar configurações'
+    ]
+  },
+  
+  archive: {
+    name: 'Arquivar board',
+    effects: [
+      'Remove da lista principal',
+      'Mantém dados para recuperação',
+      'Notifica membros'
+    ]
+  },
+  
+  delete: {
+    name: 'Deletar board permanentemente',
+    requirements: ['Confirmar ação', 'Apenas owner pode deletar'],
+    effects: ['Remove todos os dados', 'Irreversível']
+  }
+}
+```
+
+#### **1.2 Configurações de Board**
+```javascript
+const BoardSettings = {
+  visibility: {
+    private: 'Apenas membros convidados',
+    team: 'Todos da organização',
+    public: 'Qualquer pessoa com link'
+  },
+  
+  permissions: {
+    commenting: ['members', 'organization', 'public', 'disabled'],
+    cardCreation: ['members', 'organization'],
+    invitation: ['members', 'admins', 'disabled']
+  },
+  
+  aging: {
+    enabled: boolean,
+    // Cards ficam transparentes conforme envelhecem
+    thresholds: [7, 14, 30] // dias
+  },
+  
+  calendarFeeds: {
+    enabled: boolean,
+    feedUrl: 'webcal://...',
+    includeDueDates: boolean
+  }
+}
+```
+
+### **2. LISTS (LISTAS)**
+
+#### **2.1 Gestão de Lists**
+```javascript
+const ListFunctions = {
+  create: {
+    name: 'Criar nova lista',
+    inputs: ['título', 'posição'],
+    defaultPosition: 'Final do board'
+  },
+  
+  edit: {
+    name: 'Editar lista',
+    editableFields: ['título'],
+    actions: [
+      'Renomear',
+      'Mover posição (drag & drop)',
+      'Copiar lista',
+      'Mover todos os cards',
+      'Arquivar todos os cards'
+    ]
+  },
+  
+  sort: {
+    name: 'Ordenar cards na lista',
+    options: [
+      'Data de criação',
+      'Ordem alfabética',
+      'Data de vencimento',
+      'Membros atribuídos',
+      'Manual (drag & drop)'
+    ]
+  },
+  
+  autoActions: {
+    name: 'Ações automáticas',
+    triggers: [
+      'Quando card é adicionado',
+      'Quando card é movido para cá',
+      'Periodicamente'
+    ],
+    actions: [
+      'Atribuir membro automaticamente',
+      'Adicionar label',
+      'Definir data de vencimento',
+      'Arquivar cards antigos'
+    ]
+  }
+}
+```
+
+### **3. CARDS (CARTÕES)**
+
+#### **3.1 Informações Básicas**
+```javascript
+const CardBasics = {
+  title: {
+    editable: 'inline',
+    maxLength: 512,
+    required: true
+  },
+  
+  description: {
+    editor: 'rich_text',
+    features: [
+      'Formatação (bold, italic)',
+      'Links',
+      'Listas',
+      'Menções (@member)',
+      'Emojis',
+      'Markdown support'
+    ]
+  },
+  
+  position: {
+    type: 'drag_drop',
+    withinList: true,
+    betweenLists: true,
+    realTimeSync: true
+  }
+}
+```
+
+#### **3.2 Membros e Atribuições**
+```javascript
+const CardMembers = {
+  assign: {
+    method: 'drag_drop_avatar',
+    limit: 'unlimited',
+    notifications: 'auto_notify_assigned'
+  },
+  
+  permissions: {
+    viewCard: 'all_board_members',
+    editCard: 'assigned_members || admins',
+    deleteCard: 'assigned_members || admins'
+  },
+  
+  collaboration: {
+    realTimeEditing: true,
+    conflictResolution: 'last_edit_wins',
+    presenceIndicators: true // mostrar quem está editando
+  }
+}
+```
+
+#### **3.3 Labels (Etiquetas)**
+```javascript
+const CardLabels = {
+  colors: [
+    'green', 'yellow', 'orange', 'red', 
+    'purple', 'blue', 'sky', 'lime', 
+    'pink', 'black'
+  ],
+  
+  customization: {
+    nameEditable: true,
+    colorEditable: false, // cores fixas
+    boardSpecific: true // labels são específicos do board
+  },
+  
+  functions: {
+    filter: 'Filter cards by label',
+    search: 'Search by label name',
+    bulk_operations: 'Apply to multiple cards'
+  }
+}
+```
+
+#### **3.4 Datas e Prazos**
+```javascript
+const CardDates = {
+  dueDate: {
+    format: 'date_and_time',
+    notifications: [
+      '24 hours before',
+      '1 hour before', 
+      'when overdue'
+    ],
+    visualIndicators: [
+      'green: >24h remaining',
+      'yellow: <24h remaining', 
+      'red: overdue'
+    ]
+  },
+  
+  startDate: {
+    optional: true,
+    usedFor: 'Gantt view calculations'
+  },
+  
+  timeTracking: {
+    estimated: 'hours/days',
+    spent: 'actual_time_logged',
+    remaining: 'calculated_field'
+  }
+}
+```
+
+#### **3.5 Checklists**
+```javascript
+const CardChecklists = {
+  structure: {
+    name: 'string',
+    items: [
+      {
+        text: 'string',
+        completed: boolean,
+        assignedTo: 'userId',
+        dueDate: 'optional'
+      }
+    ]
+  },
+  
+  functions: {
+    progressBar: 'Visual progress indicator',
+    convertToCard: 'Transform checklist item into card',
+    templates: 'Save checklist as template',
+    copyFrom: 'Copy from another card'
+  },
+  
+  automation: {
+    autoComplete: 'Complete parent card when all items done',
+    notifications: 'Notify when items completed',
+    dependencies: 'Block items until others complete'
+  }
+}
+```
+
+#### **3.6 Anexos e Arquivos**
+```javascript
+const CardAttachments = {
+  types: [
+    'images (jpg, png, gif)',
+    'documents (pdf, doc, xls)',
+    'links (auto-preview)',
+    'integrations (google_drive, dropbox)'
+  ],
+  
+  features: {
+    dragDrop: 'Drag files directly onto card',
+    preview: 'Preview images and PDFs inline',
+    cover: 'Set image as card cover',
+    versioning: 'Keep multiple versions'
+  },
+  
+  limits: {
+    fileSize: '10MB per file',
+    totalPerCard: '250MB',
+    freeAccount: '10MB per workspace'
+  }
+}
+```
+
+#### **3.7 Comentários e Atividades**
+```javascript
+const CardComments = {
+  structure: {
+    author: 'userId',
+    content: 'rich_text',
+    timestamp: 'datetime',
+    edited: boolean,
+    reactions: ['👍', '❤️', '😂', '😮', '😢', '😡']
+  },
+  
+  features: {
+    mentions: '@username notifications',
+    formatting: 'Bold, italic, code',
+    editing: 'Edit/delete own comments',
+    threading: 'Reply to specific comments'
+  },
+  
+  activityFeed: {
+    autoGenerated: [
+      'Card created',
+      'Member added/removed',
+      'Due date changed',
+      'Card moved',
+      'Attachment added'
+    ],
+    filtering: 'Show only comments vs all activity'
+  }
+}
+```
+
+### **4. AUTOMAÇÃO TRELLO (BUTLER)**
+
+#### **4.1 Rules (Regras)**
+```javascript
+const TrelloRules = {
+  triggers: [
+    'when a card is added to list "{list_name}"',
+    'when a card is moved to list "{list_name}"',
+    'when a due date is marked complete',
+    'when a member is added to a card',
+    'when a label is added to a card'
+  ],
+  
+  actions: [
+    'move the card to list "{list_name}"',
+    'add member "{member_name}" to the card',
+    'add the "{label_name}" label to the card',
+    'set due date to "{relative_date}"',
+    'archive the card',
+    'create a new card named "{card_name}"'
+  ],
+  
+  examples: [
+    {
+      rule: 'When a card is moved to "In Progress", add member @john',
+      trigger: 'card_moved_to_list',
+      action: 'add_member'
+    },
+    {
+      rule: 'When due date is 1 day away, add "Urgent" label',
+      trigger: 'due_date_approaching',
+      action: 'add_label'
+    }
+  ]
+}
+```
+
+#### **4.2 Commands (Comandos)**
+```javascript
+const TrelloCommands = {
+  cardCommands: [
+    'move all cards in list "{list_name}" to "{destination_list}"',
+    'archive all cards in list "{list_name}"',
+    'add member "{member_name}" to all cards in list "{list_name}"',
+    'set due date "{date}" on all cards in list "{list_name}"'
+  ],
+  
+  scheduling: {
+    daily: 'Every day at {time}',
+    weekly: 'Every {day} at {time}',
+    monthly: 'Every {day_number} at {time}'
+  },
+  
+  conditionals: [
+    'if no members are assigned',
+    'if due date is not set',
+    'if card has been in list for more than {days} days'
+  ]
+}
+```
+
+#### **4.3 Calendar Commands**
+```javascript
+const CalendarCommands = {
+  scheduling: [
+    'every monday, move all cards from "Done" to "Archive"',
+    'every friday at 5pm, create a card "Weekly Review"',
+    'on the 1st of every month, archive all completed cards'
+  ],
+  
+  dateCommands: [
+    'set due date to next friday',
+    'set due date to 3 days from now',
+    'move due date 1 week forward'
+  ]
+}
+```
+
+### **5. POWER-UPS E INTEGRAÇÕES**
+
+#### **5.1 Calendar Power-Up**
+```javascript
+const CalendarPowerUp = {
+  features: [
+    'Calendar view of all cards with due dates',
+    'Drag and drop to change due dates',
+    'Multiple board overlay',
+    'iCal feed export',
+    'Google Calendar sync'
+  ],
+  
+  views: [
+    'Month view',
+    'Week view', 
+    'Agenda view'
+  ]
+}
+```
+
+#### **5.2 Integrations**
+```javascript
+const TrelloIntegrations = {
+  communication: [
+    'Slack - notifications and commands',
+    'Microsoft Teams - card updates',
+    'Discord - board activity'
+  ],
+  
+  productivity: [
+    'Google Drive - attach files',
+    'Dropbox - file sync',
+    'OneDrive - document management'
+  ],
+  
+  development: [
+    'GitHub - link commits to cards',
+    'Jira - sync issues',
+    'Bitbucket - code integration'
+  ],
+  
+  timeTracking: [
+    'Toggl - time tracking',
+    'Harvest - project time',
+    'Clockify - team time tracking'
+  ]
+}
+```
+
+---
+
+## **🔹 NOTION - FUNCIONALIDADES COMPLETAS**
+
+### **1. PAGES (PÁGINAS)**
+
+#### **1.1 Estrutura de Páginas**
+```javascript
+const PageStructure = {
+  hierarchy: {
+    type: 'nested_tree',
+    maxDepth: 'unlimited',
+    navigation: 'sidebar_tree_view'
+  },
+  
+  pageTypes: [
+    'regular_page',
+    'database',
+    'template'
+  ],
+  
+  metadata: {
+    title: 'editable_inline',
+    icon: 'emoji_or_upload',
+    cover: 'image_or_color',
+    properties: 'custom_fields'
+  }
+}
+```
+
+#### **1.2 Page Properties**
+```javascript
+const PageProperties = {
+  customFields: [
+    {
+      type: 'text',
+      name: 'Status',
+      options: 'free_text'
+    },
+    {
+      type: 'select',
+      name: 'Priority',
+      options: ['High', 'Medium', 'Low']
+    },
+    {
+      type: 'date',
+      name: 'Due Date',
+      includeTime: boolean
+    },
+    {
+      type: 'person',
+      name: 'Assigned To',
+      multiple: boolean
+    },
+    {
+      type: 'checkbox',
+      name: 'Completed'
+    },
+    {
+      type: 'url',
+      name: 'Reference Link'
+    },
+    {
+      type: 'email',
+      name: 'Contact'
+    },
+    {
+      type: 'phone',
+      name: 'Phone Number'
+    },
+    {
+      type: 'number',
+      name: 'Budget'
+    }
+  ]
+}
+```
+
+### **2. BLOCKS (BLOCOS DE CONTEÚDO)**
+
+#### **2.1 Text Blocks**
+```javascript
+const TextBlocks = {
+  paragraph: {
+    formatting: ['bold', 'italic', 'underline', 'strikethrough', 'code'],
+    colors: ['default', 'gray', 'brown', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'red'],
+    backgrounds: 'same_color_options'
+  },
+  
+  headings: {
+    h1: 'Heading 1 - largest',
+    h2: 'Heading 2 - medium', 
+    h3: 'Heading 3 - smallest'
+  },
+  
+  lists: {
+    bulleted: 'Bulleted list with nesting',
+    numbered: 'Numbered list with nesting', 
+    toggle: 'Collapsible toggle list',
+    todo: 'Checkbox list with completion'
+  },
+  
+  quote: {
+    type: 'blockquote',
+    styling: 'left_border_and_italic'
+  },
+  
+  callout: {
+    type: 'highlighted_box',
+    icon: 'customizable_emoji',
+    background: 'colored_background'
+  }
+}
+```
+
+#### **2.2 Media Blocks**
+```javascript
+const MediaBlocks = {
+  image: {
+    sources: ['upload', 'url', 'unsplash_integration'],
+    features: ['resize', 'caption', 'alt_text'],
+    formats: ['jpg', 'png', 'gif', 'svg', 'webp']
+  },
+  
+  video: {
+    sources: ['upload', 'youtube', 'vimeo', 'loom'],
+    features: ['thumbnail', 'autoplay_settings']
+  },
+  
+  audio: {
+    sources: ['upload', 'soundcloud', 'spotify'],
+    features: ['controls', 'autoplay']
+  },
+  
+  file: {
+    types: ['pdf', 'doc', 'xls', 'zip', 'any'],
+    features: ['preview', 'download', 'version_history']
+  }
+}
+```
+
+#### **2.3 Advanced Blocks**
+```javascript
+const AdvancedBlocks = {
+  code: {
+    languages: ['javascript', 'python', 'java', 'css', 'html', 'sql', 'markdown', '50+ others'],
+    features: ['syntax_highlighting', 'line_numbers', 'copy_button']
+  },
+  
+  equation: {
+    format: 'latex',
+    types: ['inline', 'block'],
+    editor: 'visual_equation_editor'
+  },
+  
+  divider: {
+    type: 'horizontal_line',
+    styling: 'simple_line'
+  },
+  
+  breadcrumb: {
+    type: 'navigation_trail',
+    automatic: 'shows_page_hierarchy'
+  },
+  
+  tableOfContents: {
+    automatic: 'generates_from_headings',
+    levels: 'configurable_depth'
+  }
+}
+```
+
+#### **2.4 Embed Blocks**
+```javascript
+const EmbedBlocks = {
+  webPages: {
+    type: 'iframe_embed',
+    sources: ['any_url', 'bookmark_preview']
+  },
+  
+  integrations: [
+    'Google Drive (docs, sheets, slides)',
+    'Figma (designs)',
+    'Miro (whiteboards)', 
+    'CodePen (code demos)',
+    'GitHub Gists',
+    'Twitter tweets',
+    'Maps (Google Maps)',
+    'Calendar (Google Calendar)',
+    'Forms (Typeform, Google Forms)'
+  ],
+  
+  database: {
+    type: 'linked_database',
+    features: ['filter', 'sort', 'view_options']
+  }
+}
+```
+
+### **3. DATABASES (BANCOS DE DADOS)**
+
+#### **3.1 Database Types**
+```javascript
+const DatabaseTypes = {
+  fullPage: {
+    description: 'Database as main page content',
+    views: ['table', 'board', 'calendar', 'list', 'gallery', 'timeline']
+  },
+  
+  inline: {
+    description: 'Database embedded in page',
+    sameViews: true,
+    space_efficient: true
+  }
+}
+```
+
+#### **3.2 Property Types**
+```javascript
+const PropertyTypes = {
+  basic: {
+    title: 'Main identifier field',
+    text: 'Plain text field',
+    number: 'Numeric values with formatting',
+    checkbox: 'Boolean true/false',
+    url: 'Web links with validation',
+    email: 'Email addresses with validation',
+    phone: 'Phone numbers with formatting'
+  },
+  
+  selection: {
+    select: 'Single choice from options',
+    multiSelect: 'Multiple choices from options',
+    status: 'Select with colored styling'
+  },
+  
+  dates: {
+    date: 'Date only or date + time',
+    createdTime: 'Auto timestamp when created',
+    lastEditedTime: 'Auto timestamp when modified'
+  },
+  
+  people: {
+    person: 'Users from workspace',
+    createdBy: 'Auto field - who created',
+    lastEditedBy: 'Auto field - who last modified'
+  },
+  
+  files: {
+    files: 'File uploads and attachments'
+  },
+  
+  advanced: {
+    formula: 'Calculated fields with expressions',
+    relation: 'Links to other databases', 
+    rollup: 'Aggregate data from relations'
+  }
+}
+```
+
+#### **3.3 Database Views**
+```javascript
+const DatabaseViews = {
+  table: {
+    features: [
+      'Sort by multiple columns',
+      'Filter by any property',
+      'Group by categories',
+      'Column width adjustment',
+      'Freeze columns',
+      'Hide/show columns'
+    ]
+  },
+  
+  board: {
+    features: [
+      'Kanban-style cards',
+      'Group by select/status property',
+      'Drag and drop to change status',
+      'Card previews',
+      'Swimlanes'
+    ]
+  },
+  
+  calendar: {
+    features: [
+      'Monthly/weekly/daily views',
+      'Color coding by properties',
+      'Drag to reschedule',
+      'Multiple date properties',
+      'Filter and search'
+    ]
+  },
+  
+  list: {
+    features: [
+      'Compact list view',
+      'Show specific properties',
+      'Group and filter',
+      'Quick actions'
+    ]
+  },
+  
+  gallery: {
+    features: [
+      'Visual card layout',
+      'Image/file previews',
+      'Customizable card size',
+      'Property overlays'
+    ]
+  },
+  
+  timeline: {
+    features: [
+      'Gantt chart style',
+      'Date range visualization',
+      'Dependencies (manual)',
+      'Zoom levels',
+      'Critical path highlighting'
+    ]
+  }
+}
+```
+
+#### **3.4 Database Filters**
+```javascript
+const DatabaseFilters = {
+  textFilters: [
+    'contains', 'does_not_contain',
+    'is', 'is_not', 
+    'starts_with', 'ends_with',
+    'is_empty', 'is_not_empty'
+  ],
+  
+  numberFilters: [
+    'equals', 'does_not_equal',
+    'greater_than', 'less_than',
+    'greater_than_or_equal', 'less_than_or_equal',
+    'is_empty', 'is_not_empty'
+  ],
+  
+  dateFilters: [
+    'is', 'is_before', 'is_after',
+    'is_on_or_before', 'is_on_or_after',
+    'is_within', 'past_week', 'past_month',
+    'next_week', 'next_month',
+    'is_empty', 'is_not_empty'
+  ],
+  
+  selectFilters: [
+    'is', 'is_not',
+    'contains', 'does_not_contain',
+    'is_empty', 'is_not_empty'
+  ],
+  
+  checkboxFilters: [
+    'checked', 'unchecked'
+  ],
+  
+  personFilters: [
+    'contains', 'does_not_contain',
+    'is_empty', 'is_not_empty'
+  ]
+}
+```
+
+### **4. FORMULAS E FUNÇÕES**
+
+#### **4.1 Formula Functions**
+```javascript
+const FormulaFunctions = {
+  text: [
+    'concat(text1, text2)', // Concatenate text
+    'length(text)', // Text length
+    'upper(text)', // Uppercase
+    'lower(text)', // Lowercase
+    'replace(text, old, new)', // Replace text
+    'slice(text, start, end)' // Extract substring
+  ],
+  
+  numbers: [
+    'add(num1, num2)', // Addition
+    'subtract(num1, num2)', // Subtraction
+    'multiply(num1, num2)', // Multiplication
+    'divide(num1, num2)', // Division
+    'pow(base, exponent)', // Power
+    'sqrt(number)', // Square root
+    'round(number)', // Round to nearest integer
+    'floor(number)', // Round down
+    'ceil(number)', // Round up
+    'abs(number)', // Absolute value
+    'min(num1, num2, ...)', // Minimum value
+    'max(num1, num2, ...)' // Maximum value
+  ],
+  
+  dates: [
+    'now()', // Current date/time
+    'today()', // Current date
+    'dateAdd(date, amount, unit)', // Add time to date
+    'dateSubtract(date, amount, unit)', // Subtract time from date
+    'dateBetween(date1, date2, unit)', // Difference between dates
+    'year(date)', // Extract year
+    'month(date)', // Extract month
+    'day(date)', // Extract day
+    'hour(date)', // Extract hour
+    'minute(date)', // Extract minute
+    'formatDate(date, format)' // Format date display
+  ],
+  
+  logic: [
+    'if(condition, value_if_true, value_if_false)',
+    'and(condition1, condition2, ...)',
+    'or(condition1, condition2, ...)',
+    'not(condition)',
+    'empty(value)', // Check if empty
+    'equal(value1, value2)', // Check equality
+    'unequal(value1, value2)' // Check inequality
+  ],
+  
+  arrays: [
+    'contains(array, value)', // Check if array contains value
+    'length(array)', // Array length
+    'join(array, separator)', // Join array into text
+    'slice(array, start, end)', // Extract portion of array
+    'unique(array)' // Remove duplicates
+  ]
+}
+```
+
+#### **4.2 Rollup Functions**
+```javascript
+const RollupFunctions = {
+  aggregation: [
+    'count(all)', // Count all related items
+    'count_values(property)', // Count non-empty values
+    'empty(property)', // Count empty values
+    'not_empty(property)', // Count non-empty items
+    'sum(property)', // Sum numeric values
+    'average(property)', // Average of numeric values
+    'median(property)', // Median value
+    'min(property)', // Minimum value
+    'max(property)', // Maximum value
+    'range(property)' // Difference between min and max
+  ],
+  
+  dateAggregation: [
+    'earliest_date(property)', // Earliest date
+    'latest_date(property)', // Latest date
+    'date_range(property)' // Range between earliest and latest
+  ],
+  
+  textAggregation: [
+    'show_original(property)', // Show all values as list
+    'show_unique(property)', // Show unique values only
+    'join(property, separator)' // Join all text values
+  ]
+}
+```
+
+### **5. TEMPLATES**
+
+#### **5.1 Template Types**
+```javascript
+const TemplateTypes = {
+  pageTemplates: {
+    scope: 'workspace_or_public',
+    features: [
+      'Pre-built page structure',
+      'Default content blocks',
+      'Property configurations',
+      'View settings'
+    ]
+  },
+  
+  databaseTemplates: {
+    scope: 'within_database',
+    features: [
+      'Default property values',
+      'Pre-filled content',
+      'Recurring task templates',
+      'Project templates'
+    ]
+  },
+  
+  buttonTemplates: {
+    scope: 'page_buttons',
+    features: [
+      'Create new pages from template',
+      'Add database entries',
+      'Automated workflows'
+    ]
+  }
+}
+```
+
+#### **5.2 Built-in Templates**
+```javascript
+const BuiltInTemplates = {
+  productivity: [
+    'Personal Home',
+    'Task Manager', 
+    'Habit Tracker',
+    'Goal Setting',
+    'Daily Journal',
+    'Weekly Agenda'
+  ],
+  
+  work: [
+    'Team Home',
+    'Project Tracker',
+    'Meeting Notes',
+    'OKRs',
+    'Employee Directory',
+    'Company Wiki'
+  ],
+  
+  creative: [
+    'Content Calendar',
+    'Mood Board',
+    'Recipe Collection',
+    'Reading List',
+    'Travel Planner',
+    'Workout Log'
+  ],
+  
+  education: [
+    'Class Notes',
+    'Research Paper',
+    'Study Guide',
+    'Assignment Tracker',
+    'Course Syllabus'
+  ]
+}
+```
+
+### **6. COLLABORATION FEATURES**
+
+#### **6.1 Sharing and Permissions**
+```javascript
+const SharingPermissions = {
+  levels: {
+    fullAccess: {
+      permissions: ['read', 'comment', 'edit', 'share'],
+      description: 'Can edit content and share with others'
+    },
+    canEdit: {
+      permissions: ['read', 'comment', 'edit'],
+      description: 'Can edit content but not share'
+    },
+    canComment: {
+      permissions: ['read', 'comment'],
+      description: 'Can view and add comments'
+    },
+    canView: {
+      permissions: ['read'],
+      description: 'Can view content only'
+    }
+  },
+  
+  inheritance: {
+    childPages: 'inherit_parent_permissions',
+    databases: 'inherit_or_override',
+    templates: 'inherit_workspace_permissions'
+  },
+  
+  publicSharing: {
+    searchIndexing: 'allow_search_engines',
+    editing: 'allow_public_editing',
+    comments: 'allow_public_comments'
+  }
+}
+```
+
+#### **6.2 Comments and Discussions**
+```javascript
+const CommentSystem = {
+  placement: [
+    'page_comments', // Comments on entire page
+    'block_comments', // Comments on specific blocks
+    'database_comments' // Comments on database entries
+  ],
+  
+  features: [
+    'threaded_replies',
+    'mentions (@username)',
+    'emoji_reactions',
+    'resolve_discussions',
+    'comment_history'
+  ],
+  
+  notifications: [
+    'new_comments',
+    'mentions',
+    'page_updates',
+    'database_changes'
+  ]
+}
+```
+
+### **7. AUTOMATION E INTEGRATIONS**
+
+#### **7.1 API and Integrations**
+```javascript
+const NotionAPI = {
+  endpoints: [
+    'pages', 'databases', 'blocks', 'users'
+  ],
+  
+  operations: [
+    'create', 'read', 'update', 'delete'
+  ],
+  
+  webhooks: [
+    'page_created', 'page_updated',
+    'database_entry_created', 'database_entry_updated'
+  ],
+  
+  rateLimits: {
+    requests_per_second: 3,
+    requests_per_minute: 1000
+  }
+}
+```
+
+#### **7.2 Built-in Integrations**
+```javascript
+const BuiltInIntegrations = {
+  calendar: [
+    'Google Calendar sync',
+    'Outlook Calendar sync',
+    'iCal feeds'
+  ],
+  
+  storage: [
+    'Google Drive embed',
+    'Dropbox links',
+    'OneDrive integration'
+  ],
+  
+  communication: [
+    'Slack notifications',
+    'Discord webhooks',
+    'Email notifications'
+  ],
+  
+  productivity: [
+    'Zapier automation',
+    'IFTTT triggers',
+    'GitHub sync'
+  ]
+}
+```
+
+### **8. WORKSPACE MANAGEMENT**
+
+#### **8.1 Workspace Settings**
+```javascript
+const WorkspaceSettings = {
+  members: {
+    invitation: 'email_based',
+    roles: ['admin', 'member', 'guest'],
+    limits: 'plan_dependent'
+  },
+  
+  security: {
+    twoFactor: 'optional',
+    sso: 'enterprise_plans',
+    auditLogs: 'enterprise_feature'
+  },
+  
+  customization: {
+    logo: 'upload_custom_logo',
+    domain: 'custom_domain_enterprise',
+    branding: 'remove_notion_branding_enterprise'
+  }
+}
+```
+
+#### **8.2 Version History**
+```javascript
+const VersionHistory = {
+  tracking: {
+    pageChanges: 'automatic',
+    blockChanges: 'automatic', 
+    databaseChanges: 'automatic'
+  },
+  
+  retention: {
+    free: '7_days',
+    paid: '30_days',
+    enterprise: 'unlimited'
+  },
+  
+  features: [
+    'view_previous_versions',
+    'restore_to_version',
+    'compare_versions',
+    'see_who_made_changes'
+  ]
+}
+```
+
+---
+
+**Este documento cobre TODAS as funcionalidades automatizadas do Notion e Trello sem focar em design. É uma especificação completa para implementação técnica!** 🚀

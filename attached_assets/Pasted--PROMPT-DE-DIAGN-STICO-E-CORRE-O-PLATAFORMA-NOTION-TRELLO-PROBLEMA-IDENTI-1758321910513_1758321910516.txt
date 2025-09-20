@@ -1,0 +1,552 @@
+# **🔧 PROMPT DE DIAGNÓSTICO E CORREÇÃO - PLATAFORMA NOTION + TRELLO**
+
+---
+
+## **🎯 PROBLEMA IDENTIFICADO**
+
+**CRÍTICO:** Botões de adicionar e salvar não funcionam na plataforma híbrida Notion + Trello.
+
+**PRIORIDADE:** Funções de adicionar, editar e salvar devem funcionar 100%.
+
+---
+
+## **📋 DIAGNÓSTICO COMPLETO NECESSÁRIO**
+
+### **1. TESTE SISTEMÁTICO DE TODAS AS FUNÇÕES**
+
+#### **1.1 Testar Funcionalidades Trello**
+```javascript
+// TESTE 1: Boards
+const testBoards = {
+  create: {
+    action: 'Clicar "Criar Board"',
+    input: 'Nome do board de teste',
+    expected: 'Board criado e visível na lista',
+    check: 'Verificar se aparece no banco de dados'
+  },
+  
+  edit: {
+    action: 'Clicar para editar nome do board',
+    input: 'Novo nome do board',
+    expected: 'Nome alterado e salvo automaticamente',
+    check: 'Verificar persistência após reload'
+  },
+  
+  delete: {
+    action: 'Clicar "Deletar Board"',
+    expected: 'Board removido da lista',
+    check: 'Verificar se foi removido do banco'
+  }
+}
+
+// TESTE 2: Lists
+const testLists = {
+  create: {
+    action: 'Clicar "Adicionar Lista"',
+    input: 'Nome da lista teste',
+    expected: 'Nova lista criada no board',
+    check: 'Lista salva no banco de dados'
+  },
+  
+  edit: {
+    action: 'Clicar no título da lista',
+    input: 'Novo nome da lista',
+    expected: 'Nome alterado',
+    check: 'Mudança persistida'
+  },
+  
+  dragDrop: {
+    action: 'Arrastar lista para nova posição',
+    expected: 'Lista reordenada',
+    check: 'Nova ordem salva no banco'
+  }
+}
+
+// TESTE 3: Cards
+const testCards = {
+  create: {
+    action: 'Clicar "Adicionar Card"',
+    input: 'Título do card teste',
+    expected: 'Card criado na lista',
+    check: 'Card salvo com ID único'
+  },
+  
+  edit: {
+    action: 'Clicar no card para abrir modal',
+    inputs: {
+      title: 'Novo título',
+      description: 'Descrição teste',
+      dueDate: '2024-01-15',
+      labels: 'Label teste'
+    },
+    expected: 'Todas as alterações salvas',
+    check: 'Dados persistidos no banco'
+  },
+  
+  move: {
+    action: 'Arrastar card entre listas',
+    expected: 'Card movido para nova lista',
+    check: 'Nova posição salva'
+  }
+}
+```
+
+#### **1.2 Testar Funcionalidades Notion**
+```javascript
+// TESTE 4: Pages
+const testPages = {
+  create: {
+    action: 'Clicar "Nova Página"',
+    input: 'Título da página teste',
+    expected: 'Página criada na hierarquia',
+    check: 'Página acessível via sidebar'
+  },
+  
+  edit: {
+    action: 'Editar conteúdo da página',
+    inputs: {
+      title: 'Novo título',
+      icon: 'Emoji selecionado',
+      content: 'Blocos de texto'
+    },
+    expected: 'Conteúdo salvo automaticamente',
+    check: 'Mudanças persistidas'
+  }
+}
+
+// TESTE 5: Blocks
+const testBlocks = {
+  add: {
+    action: 'Digitar "/" para menu de blocos',
+    options: ['Heading', 'Bullet List', 'Image', 'Code'],
+    expected: 'Bloco adicionado à página',
+    check: 'Bloco salvo na estrutura'
+  },
+  
+  edit: {
+    action: 'Editar conteúdo do bloco',
+    input: 'Novo conteúdo',
+    expected: 'Conteúdo atualizado',
+    check: 'Mudança salva automaticamente'
+  },
+  
+  reorder: {
+    action: 'Arrastar bloco para nova posição',
+    expected: 'Ordem dos blocos alterada',
+    check: 'Nova ordem persistida'
+  }
+}
+
+// TESTE 6: Databases
+const testDatabases = {
+  create: {
+    action: 'Criar novo banco de dados',
+    input: 'Nome do database',
+    expected: 'Database criado com propriedades padrão',
+    check: 'Database salvo com schema'
+  },
+  
+  addProperty: {
+    action: 'Adicionar nova propriedade',
+    inputs: {
+      name: 'Status',
+      type: 'Select',
+      options: ['To Do', 'In Progress', 'Done']
+    },
+    expected: 'Propriedade adicionada ao schema',
+    check: 'Schema atualizado no banco'
+  },
+  
+  addEntry: {
+    action: 'Adicionar nova entrada',
+    inputs: {
+      title: 'Entrada teste',
+      properties: 'Valores das propriedades'
+    },
+    expected: 'Entrada criada no database',
+    check: 'Dados salvos corretamente'
+  }
+}
+```
+
+### **2. DIAGNÓSTICO TÉCNICO**
+
+#### **2.1 Verificar Console do Navegador**
+```javascript
+// EXECUTAR NO CONSOLE
+console.log('=== DIAGNÓSTICO TÉCNICO ===');
+
+// Verificar erros JavaScript
+console.error.logs = [];
+window.addEventListener('error', (e) => {
+  console.error.logs.push(e);
+  console.log('ERRO JS:', e.message, e.filename, e.lineno);
+});
+
+// Verificar chamadas de API
+const originalFetch = window.fetch;
+window.fetch = function(...args) {
+  console.log('API CALL:', args[0], args[1]);
+  return originalFetch.apply(this, args)
+    .then(response => {
+      console.log('API RESPONSE:', response.status, response.url);
+      return response;
+    })
+    .catch(error => {
+      console.error('API ERROR:', error);
+      throw error;
+    });
+};
+
+// Verificar event listeners
+document.addEventListener('click', (e) => {
+  if (e.target.matches('button, .btn, [onclick]')) {
+    console.log('BUTTON CLICKED:', e.target, e.target.textContent);
+  }
+});
+```
+
+#### **2.2 Verificar Formulários**
+```javascript
+// TESTE DE FORMULÁRIOS
+const testForms = () => {
+  const forms = document.querySelectorAll('form');
+  console.log(`Encontrados ${forms.length} formulários`);
+  
+  forms.forEach((form, index) => {
+    console.log(`Form ${index}:`, form);
+    
+    // Verificar se tem event listener
+    const hasSubmit = form.onsubmit || form.addEventListener;
+    console.log(`Form ${index} tem submit handler:`, !!hasSubmit);
+    
+    // Verificar botões submit
+    const submitBtns = form.querySelectorAll('[type="submit"], button');
+    console.log(`Form ${index} botões:`, submitBtns.length);
+  });
+};
+
+testForms();
+```
+
+#### **2.3 Verificar Estado da Aplicação**
+```javascript
+// VERIFICAR REACT/VUE STATE
+const checkAppState = () => {
+  // Para React
+  if (window.React) {
+    console.log('React detectado');
+    // Verificar componentes
+    const reactRoot = document.querySelector('#root, #app');
+    if (reactRoot && reactRoot._reactInternalFiber) {
+      console.log('React Fiber tree:', reactRoot._reactInternalFiber);
+    }
+  }
+  
+  // Para Vue
+  if (window.Vue) {
+    console.log('Vue detectado');
+    const vueApp = document.querySelector('#app').__vue__;
+    if (vueApp) {
+      console.log('Vue instance:', vueApp);
+    }
+  }
+  
+  // Verificar stores (Redux, Vuex, etc.)
+  if (window.__REDUX_DEVTOOLS_EXTENSION__) {
+    console.log('Redux DevTools disponível');
+  }
+};
+
+checkAppState();
+```
+
+### **3. VERIFICAÇÃO DE BACKEND**
+
+#### **3.1 Testar Endpoints da API**
+```javascript
+// TESTE MANUAL DOS ENDPOINTS
+const testEndpoints = async () => {
+  const baseURL = window.location.origin;
+  const endpoints = [
+    '/api/boards',
+    '/api/lists', 
+    '/api/cards',
+    '/api/pages',
+    '/api/databases'
+  ];
+  
+  for (const endpoint of endpoints) {
+    try {
+      // GET test
+      const getResponse = await fetch(`${baseURL}${endpoint}`);
+      console.log(`GET ${endpoint}:`, getResponse.status);
+      
+      // POST test (se existir)
+      const postResponse = await fetch(`${baseURL}${endpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ test: true })
+      });
+      console.log(`POST ${endpoint}:`, postResponse.status);
+      
+    } catch (error) {
+      console.error(`Erro ${endpoint}:`, error);
+    }
+  }
+};
+
+testEndpoints();
+```
+
+#### **3.2 Verificar Database Connection**
+```javascript
+// TESTE DE CONEXÃO COM BANCO
+const testDatabase = async () => {
+  try {
+    const response = await fetch('/api/health');
+    const data = await response.json();
+    console.log('Database status:', data);
+  } catch (error) {
+    console.error('Database connection error:', error);
+  }
+};
+
+testDatabase();
+```
+
+---
+
+## **🛠️ CORREÇÕES PRIORITÁRIAS**
+
+### **1. Corrigir Event Handlers**
+
+```javascript
+// PROBLEMA COMUM: Event listeners não configurados
+const fixEventHandlers = () => {
+  // Boards
+  document.querySelectorAll('.create-board-btn').forEach(btn => {
+    btn.addEventListener('click', handleCreateBoard);
+  });
+  
+  // Cards
+  document.querySelectorAll('.add-card-btn').forEach(btn => {
+    btn.addEventListener('click', handleAddCard);
+  });
+  
+  // Save buttons
+  document.querySelectorAll('.save-btn').forEach(btn => {
+    btn.addEventListener('click', handleSave);
+  });
+};
+
+// Implementar handlers
+const handleCreateBoard = async (e) => {
+  e.preventDefault();
+  const title = prompt('Nome do board:');
+  if (!title) return;
+  
+  try {
+    const response = await fetch('/api/boards', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title })
+    });
+    
+    if (response.ok) {
+      const board = await response.json();
+      console.log('Board criado:', board);
+      // Atualizar UI
+      location.reload(); // Temporário
+    } else {
+      console.error('Erro ao criar board:', response.status);
+    }
+  } catch (error) {
+    console.error('Erro:', error);
+  }
+};
+```
+
+### **2. Corrigir Formulários**
+
+```javascript
+// PROBLEMA: Formulários sem prevent default
+const fixForms = () => {
+  document.querySelectorAll('form').forEach(form => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); // CRÍTICO
+      
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData);
+      
+      console.log('Form data:', data);
+      
+      // Determinar endpoint baseado na classe do form
+      let endpoint = '/api/generic';
+      if (form.classList.contains('board-form')) endpoint = '/api/boards';
+      if (form.classList.contains('card-form')) endpoint = '/api/cards';
+      if (form.classList.contains('page-form')) endpoint = '/api/pages';
+      
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        
+        if (response.ok) {
+          console.log('Dados salvos com sucesso');
+          // Atualizar UI ou fechar modal
+        } else {
+          console.error('Erro ao salvar:', response.status);
+        }
+      } catch (error) {
+        console.error('Erro na requisição:', error);
+      }
+    });
+  });
+};
+```
+
+### **3. Implementar Auto-save**
+
+```javascript
+// AUTO-SAVE para campos de texto
+const setupAutoSave = () => {
+  let saveTimeout;
+  
+  document.querySelectorAll('[data-autosave]').forEach(input => {
+    input.addEventListener('input', (e) => {
+      clearTimeout(saveTimeout);
+      
+      saveTimeout = setTimeout(() => {
+        const id = input.dataset.id;
+        const field = input.dataset.field;
+        const value = input.value;
+        
+        saveField(id, field, value);
+      }, 1000); // Save após 1 segundo de inatividade
+    });
+  });
+};
+
+const saveField = async (id, field, value) => {
+  try {
+    const response = await fetch(`/api/update/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ [field]: value })
+    });
+    
+    if (response.ok) {
+      console.log(`${field} salvo:`, value);
+      // Mostrar indicador visual de sucesso
+      showSaveIndicator(true);
+    } else {
+      console.error('Erro ao salvar:', response.status);
+      showSaveIndicator(false);
+    }
+  } catch (error) {
+    console.error('Erro:', error);
+    showSaveIndicator(false);
+  }
+};
+```
+
+---
+
+## **📊 SCRIPT DE TESTE COMPLETO**
+
+```javascript
+// EXECUTAR ESTE SCRIPT PARA TESTAR TUDO
+const runCompleteTest = async () => {
+  console.log('🔍 INICIANDO TESTE COMPLETO...');
+  
+  // 1. Verificar estrutura HTML
+  console.log('1. Verificando estrutura HTML...');
+  const buttons = document.querySelectorAll('button, .btn');
+  console.log(`Encontrados ${buttons.length} botões`);
+  
+  // 2. Verificar event listeners
+  console.log('2. Verificando event listeners...');
+  buttons.forEach((btn, i) => {
+    const hasListener = btn.onclick || btn.addEventListener || btn.matches('[onclick]');
+    console.log(`Botão ${i}: "${btn.textContent.trim()}" - Listener: ${!!hasListener}`);
+  });
+  
+  // 3. Testar APIs
+  console.log('3. Testando APIs...');
+  const apiTests = [
+    { method: 'GET', url: '/api/boards' },
+    { method: 'POST', url: '/api/boards', body: { title: 'Test Board' } },
+    { method: 'GET', url: '/api/pages' },
+    { method: 'POST', url: '/api/pages', body: { title: 'Test Page' } }
+  ];
+  
+  for (const test of apiTests) {
+    try {
+      const options = {
+        method: test.method,
+        headers: { 'Content-Type': 'application/json' }
+      };
+      
+      if (test.body) {
+        options.body = JSON.stringify(test.body);
+      }
+      
+      const response = await fetch(test.url, options);
+      console.log(`${test.method} ${test.url}: ${response.status}`);
+    } catch (error) {
+      console.error(`${test.method} ${test.url}: ERRO`, error);
+    }
+  }
+  
+  // 4. Verificar console errors
+  console.log('4. Verificando erros do console...');
+  const errors = console.error.logs || [];
+  console.log(`Erros encontrados: ${errors.length}`);
+  errors.forEach(error => console.log('ERRO:', error));
+  
+  console.log('✅ TESTE COMPLETO FINALIZADO');
+};
+
+// EXECUTAR TESTE
+runCompleteTest();
+```
+
+---
+
+## **🚨 AÇÕES IMEDIATAS NECESSÁRIAS**
+
+### **PASSO 1: Execute o script de diagnóstico**
+```javascript
+// Cole este código no console do navegador
+runCompleteTest();
+```
+
+### **PASSO 2: Identifique problemas específicos**
+- Botões sem event listeners
+- Formulários sem preventDefault
+- APIs retornando erro
+- Problemas de CORS
+- Erros JavaScript
+
+### **PASSO 3: Implemente correções prioritárias**
+1. **Event handlers** para todos os botões
+2. **Formulários** com preventDefault
+3. **APIs** funcionando
+4. **Auto-save** implementado
+5. **Feedback visual** para usuário
+
+### **PASSO 4: Teste cada função individualmente**
+- Criar board ✓
+- Criar lista ✓  
+- Criar card ✓
+- Editar card ✓
+- Criar página ✓
+- Adicionar blocos ✓
+- Salvar alterações ✓
+
+---
+
+**EXECUTE ESTE DIAGNÓSTICO COMPLETO E CORRIJA CADA PROBLEMA IDENTIFICADO ANTES DE PROSSEGUIR!** 🚀
